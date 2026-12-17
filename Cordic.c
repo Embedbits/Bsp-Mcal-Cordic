@@ -864,7 +864,7 @@ static cordic_RequestState_t Cordic_Release_Peripheral( void )
 /**
  * \brief Checks the DMA items of the configuration: valid and different Gpdma channels.
  *
- * \param cordicConfig [in] : Configuration to check, not NULL.
+ * \param cordicConfig [in] : Configuration to check, not CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the Gpdma controller, the channels and the priorities are valid,
  *         CORDIC_REQUEST_ERROR otherwise.
@@ -896,7 +896,7 @@ static cordic_RequestState_t Cordic_Check_DmaConfig( const cordic_Config_t * con
  * \brief Checks the configuration of \ref Cordic_Init: the transfer mode, the settings, the DMA items of the
  *        DMA mode and that the module is not initialized.
  *
- * \param cordicConfig [in] : Configuration to check, not NULL.
+ * \param cordicConfig [in] : Configuration to check, not CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the module can be initialized with the configuration, CORDIC_REQUEST_ERROR
  *         otherwise.
@@ -1074,8 +1074,8 @@ static void Cordic_Read_Results( const cordic_Settings_t * const settings, cordi
  *
  * A result that is not ready in time resets the peripheral and writes the settings again.
  *
- * \param arguments [in]  : Arguments, not NULL.
- * \param results   [out] : Results, not NULL.
+ * \param arguments [in]  : Arguments, not CORDIC_NULL_PTR.
+ * \param results   [out] : Results, not CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the results were read, CORDIC_REQUEST_ERROR otherwise.
  */
@@ -1218,7 +1218,7 @@ static cordic_RequestState_t Cordic_Get_WordCnt( const cordic_Settings_t * const
  * \brief Checks an array request for the DMA transfer mode: the blocks fit the Gpdma block size and the
  *        arrays are word aligned.
  *
- * \param request  [in] : Array request, not NULL.
+ * \param request  [in] : Array request, not CORDIC_NULL_PTR.
  * \param inWords  [in] : Data words of the arguments of one calculation.
  * \param outWords [in] : Data words of the results of one calculation.
  *
@@ -1254,7 +1254,7 @@ static cordic_RequestState_t Cordic_Check_DmaRequest( const cordic_ArrayRequest_
 /**
  * \brief Checks an array request and gets the data word counts of one calculation.
  *
- * \param request  [in]  : Array request, not NULL.
+ * \param request  [in]  : Array request, not CORDIC_NULL_PTR.
  * \param inWords  [out] : Data words of the arguments of one calculation.
  * \param outWords [out] : Data words of the results of one calculation.
  *
@@ -1640,7 +1640,7 @@ static cordic_RequestState_t Cordic_Init_DmaChannel( cordic_DmaDir_t dmaDir,
  *
  * The channels of the previous request are released first. A failure releases the channels again.
  *
- * \param request [in] : Array request, checked, not NULL.
+ * \param request [in] : Array request, checked, not CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the transfer runs, CORDIC_REQUEST_ERROR otherwise.
  */
@@ -1719,7 +1719,7 @@ static cordic_RequestState_t Cordic_Start_Dma( const cordic_ArrayRequest_t * con
  * interrupt and writes the first arguments, the DMA mode starts the Gpdma channels. A failure disables the
  * requests again and the module is idle.
  *
- * \param request [in] : Array request, checked, not NULL.
+ * \param request [in] : Array request, checked, not CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the request runs, CORDIC_REQUEST_ERROR otherwise.
  */
@@ -1766,7 +1766,7 @@ static cordic_RequestState_t Cordic_Start_Array( const cordic_ArrayRequest_t * c
 /**
  * \brief Checks and starts an array request.
  *
- * \param request [in] : Array request, not NULL.
+ * \param request [in] : Array request, not CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the request runs, CORDIC_REQUEST_ERROR otherwise.
  */
@@ -1922,7 +1922,7 @@ cordic_ModuleVersion_t Cordic_Get_ModuleVersion( void )
  * Default configuration: cosine (and sine) in the q1.31 format, precision 6, scale 0, POLL transfer mode,
  * Gpdma1 channel 0 (arguments) and channel 1 (results) at low priority, interrupt priority 0, no callback.
  *
- * \param cordicConfig [out] : Pointer to store the default configuration. Must not be NULL.
+ * \param cordicConfig [out] : Pointer to store the default configuration. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter or on a device
  *         line without the CORDIC peripheral.
@@ -1972,11 +1972,11 @@ cordic_RequestState_t Cordic_Get_DefaultConfig( cordic_Config_t * const cordicCo
  * (handler, priority, enable) is configured in Nvic; the DMA transfer mode only stores the Gpdma channels,
  * they are configured by every array request.
  *
- * \pre   The configuration shall not be NULL, all its items shall be in their lists, the scale shall
+ * \pre   The configuration shall not be CORDIC_NULL_PTR, all its items shall be in their lists, the scale shall
  *        be valid for the function and the module shall not be initialized; otherwise CORDIC_REQUEST_ERROR
  *        and nothing changes.
  *
- * \param cordicConfig [in] : Pointer to the configuration, see \ref cordic_Config_t. Must not be NULL.
+ * \param cordicConfig [in] : Pointer to the configuration, see \ref cordic_Config_t. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the module is initialized, CORDIC_REQUEST_ERROR otherwise (also on a
  *         device line without the CORDIC peripheral and when the module is already initialized).
@@ -2116,8 +2116,8 @@ void Cordic_Task( void )
  * numbers sign extended to 32 bits in \ref CORDIC_FORMAT_Q15. A result that is not ready in time resets
  * the peripheral and returns an error.
  *
- * \param arguments [in]  : Arguments, see \ref cordic_Arguments_t. Must not be NULL.
- * \param results   [out] : Results, see \ref cordic_Results_t. Must not be NULL.
+ * \param arguments [in]  : Arguments, see \ref cordic_Arguments_t. Must not be CORDIC_NULL_PTR.
+ * \param results   [out] : Results, see \ref cordic_Results_t. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the results are valid, CORDIC_REQUEST_ERROR otherwise (not initialized,
  *         array calculation running, invalid scale, argument out of range, timeout, no CORDIC).
@@ -2155,7 +2155,7 @@ cordic_RequestState_t Cordic_Set_Calculate( const cordic_Arguments_t * const arg
  * configuration, the module is busy (the configuration is locked) until the end callback, the error callback or
  * \ref Cordic_Deinit. The arrays shall stay valid and unchanged until then.
  *
- * \param request [in] : Array request, see \ref cordic_ArrayRequest_t. Must not be NULL.
+ * \param request [in] : Array request, see \ref cordic_ArrayRequest_t. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK when the calculation runs, CORDIC_REQUEST_ERROR for an invalid request, when the
  *         module is not initialized, while an array calculation is running, when a Gpdma channel cannot be
@@ -2186,7 +2186,7 @@ cordic_RequestState_t Cordic_Set_CalculateArray( const cordic_ArrayRequest_t * c
 /**
  * \brief Gets the state of the array calculation.
  *
- * \param state [out] : State of the array calculation. Must not be NULL.
+ * \param state [out] : State of the array calculation. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, when the module is
  *         not initialized and on a device line without the CORDIC peripheral.
@@ -2257,7 +2257,7 @@ cordic_RequestState_t Cordic_Set_Function( cordic_Function_t function )
 /**
  * \brief Gets the function of the calculation.
  *
- * \param function [out] : Function. Must not be NULL.
+ * \param function [out] : Function. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, when the module is
  *         not initialized and on a device line without the CORDIC peripheral.
@@ -2327,7 +2327,7 @@ cordic_RequestState_t Cordic_Set_Precision( cordic_Precision_t precision )
 /**
  * \brief Gets the precision of the calculation.
  *
- * \param precision [out] : Precision. Must not be NULL.
+ * \param precision [out] : Precision. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, when the module is
  *         not initialized and on a device line without the CORDIC peripheral.
@@ -2398,7 +2398,7 @@ cordic_RequestState_t Cordic_Set_Scale( cordic_Scale_t scale )
 /**
  * \brief Gets the scaling exponent of the calculation.
  *
- * \param scale [out] : Scaling exponent. Must not be NULL.
+ * \param scale [out] : Scaling exponent. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, when the module is
  *         not initialized and on a device line without the CORDIC peripheral.
@@ -2467,7 +2467,7 @@ cordic_RequestState_t Cordic_Set_Format( cordic_Format_t format )
 /**
  * \brief Gets the format of the arguments and the results.
  *
- * \param format [out] : Format. Must not be NULL.
+ * \param format [out] : Format. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, when the module is
  *         not initialized and on a device line without the CORDIC peripheral.
@@ -2505,7 +2505,7 @@ cordic_RequestState_t Cordic_Get_Format( cordic_Format_t * const format )
  * is not applied: the caller multiplies the number by 2^-n before the conversion when a scale is used.
  *
  * \param value  [in]  : Number to convert.
- * \param qValue [out] : Number in the q1.31 format. Must not be NULL.
+ * \param qValue [out] : Number in the q1.31 format. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, a number outside
  *         of the range and on a device line without the CORDIC peripheral.
@@ -2552,7 +2552,7 @@ cordic_RequestState_t Cordic_Get_FromFloat( float value, cordic_Q31_t * const qV
  * Every q1.31 value is valid. A float has 24 significant bits, so the values within 2^-24 of 1.0 give 1.0.
  *
  * \param qValue [in]  : Number in the q1.31 format.
- * \param value  [out] : Converted number in [-1, 1]. Must not be NULL.
+ * \param value  [out] : Converted number in [-1, 1]. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter and on a device
  *         line without the CORDIC peripheral.
@@ -2589,7 +2589,7 @@ cordic_RequestState_t Cordic_Get_ToFloat( cordic_Q31_t qValue, float * const val
  * above 1.0 - 2^-16 give the largest q1.15 value. The scale is not applied by the function.
  *
  * \param value  [in]  : Number to convert.
- * \param qValue [out] : Number in the q1.15 format. Must not be NULL.
+ * \param qValue [out] : Number in the q1.15 format. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, a number outside
  *         of the range and on a device line without the CORDIC peripheral.
@@ -2645,7 +2645,7 @@ cordic_RequestState_t Cordic_Get_FromFloatQ15( float value, cordic_Q15_t * const
  * \brief Converts a q1.15 number to float.
  *
  * \param qValue [in]  : Number in the q1.15 format.
- * \param value  [out] : Converted number in [-1, 1). Must not be NULL.
+ * \param value  [out] : Converted number in [-1, 1). Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter and on a device
  *         line without the CORDIC peripheral.
@@ -2718,7 +2718,7 @@ cordic_RequestState_t Cordic_Set_IrqPriority( cordic_IrqPrio_t irqPrio )
 /**
  * \brief Gets the interrupt priority of the CORDIC interrupt.
  *
- * \param irqPrio [out] : Interrupt priority. Must not be NULL.
+ * \param irqPrio [out] : Interrupt priority. Must not be CORDIC_NULL_PTR.
  *
  * \return CORDIC_REQUEST_OK on success, CORDIC_REQUEST_ERROR for an invalid parameter, when the module is
  *         not initialized and on a device line without the CORDIC peripheral.
