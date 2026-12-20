@@ -459,7 +459,7 @@ void setUp( void )
     utCordic_CompleteOrder = 0u;
     utCordic_HalfOrder     = 0u;
     utCordic_ErrorMask     = CORDIC_XFER_ERROR_NONE;
-    utCordic_Isr           = NULL;
+    utCordic_Isr           = CORDIC_NULL_PTR;
     utCordic_DmaCaptureCnt = 0u;
     utCordic_DmaFailCall   = UT_CORDIC_NO_FAIL;
     utCordic_DmaHalf       = CORDIC_FUNCTION_INACTIVE;
@@ -545,7 +545,7 @@ static void UtCordic_Expect_Release( void )
 /** \brief Expects the Nvic calls of the ISR transfer mode and records the registered handler. */
 static void UtCordic_Expect_Irq( void )
 {
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_CORDIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_CORDIC, CORDIC_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Handler_AddCallback( UtCordic_NvicHandlerStub );
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_CORDIC, UT_CORDIC_IRQ_PRIO, NVIC_REQUEST_OK );
@@ -740,7 +740,7 @@ static void UtCordic_Init_Dma( cordic_Function_t function,
 {
     const cordic_Config_t config = UtCordic_Get_DmaConfig( function, format, scale, halfCallback );
 
-    if( NULL != halfCallback )
+    if( CORDIC_NULL_PTR != halfCallback )
     {
         utCordic_DmaHalf = CORDIC_FUNCTION_ACTIVE;
     }
@@ -1059,7 +1059,7 @@ void Ut_Cordic_Get_ModuleVersion_ReturnsVersion( void )
  * \par Expected results
  * - CORDIC_REQUEST_OK, cosine, q1.31, precision 6, scale 0, POLL mode, priority 0, DMA1 stream 0 (write) and 1
  *   (read) on the classic lines, GPDMA1 channel 0 and 1 on STM32H7R / H7S, at low priority, no callback.
- * - NULL pointer: CORDIC_REQUEST_ERROR.
+ * - CORDIC_NULL_PTR pointer: CORDIC_REQUEST_ERROR.
  */
 void Ut_Cordic_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -1082,7 +1082,7 @@ void Ut_Cordic_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_NULL( config.XferHalfCallback );
     TEST_ASSERT_NULL( config.XferErrorCallback );
 
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_DefaultConfig( CORDIC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
 #endif /* CORDIC */
@@ -1212,8 +1212,8 @@ void Ut_Cordic_Init_Q15Arctangent_SetsSizeBits( void )
 /**
  * \brief   Cordic_Init() rejects an invalid configuration before any hardware access.
  *
- * \details NULL, function, format, precision (0 and the count), scale (count and not valid for the function),
- *          transfer mode, DMA mode with the same channels, an invalid controller (STM32H7R / H7S: HPDMA1),
+ * \details CORDIC_NULL_PTR, function, format, precision (0 and the count), scale (count and not valid for the
+ *          function), transfer mode, DMA mode with the same channels, an invalid controller (STM32H7R / H7S: HPDMA1),
  *          channel and priority.
  *
  * \par Expected results
@@ -1229,7 +1229,7 @@ void Ut_Cordic_Init_InvalidConfig_ReturnsErrorWithoutHardware( void )
     cordic_Config_t bad;
     cordic_State_t  state = CORDIC_STATE_IDLE;
 
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Init( NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Init( CORDIC_NULL_PTR ) );
 
     bad = config;
     bad.Function = CORDIC_FUNC_CNT;
@@ -1269,7 +1269,7 @@ void Ut_Cordic_Init_InvalidConfig_ReturnsErrorWithoutHardware( void )
     bad.XferMode = CORDIC_XFER_MODE_CNT;
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Init( &bad ) );
 
-    config = UtCordic_Get_DmaConfig( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    config = UtCordic_Get_DmaConfig( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
 
     bad = config;
     bad.DmaReadChannelId = bad.DmaWriteChannelId;
@@ -1458,7 +1458,7 @@ void Ut_Cordic_Init_IsrMode_NvicFails_ReleasesAndReturnsError( void )
     cordic_Function_t     function = CORDIC_FUNC_COSINE;
 
     UtCordic_Expect_Start();
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_CORDIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_CORDIC, CORDIC_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_CORDIC, UT_CORDIC_IRQ_PRIO, NVIC_REQUEST_ERROR );
     UtCordic_Expect_Release();
@@ -1701,11 +1701,11 @@ void Ut_Cordic_Set_Format_Nominal_UpdatesCsr( void )
 
 
 /**
- * \brief   The getters reject a NULL pointer and a module that is not initialized.
+ * \brief   The getters reject a CORDIC_NULL_PTR pointer and a module that is not initialized.
  *
  * \par Expected results
  * - Before Cordic_Init(): CORDIC_REQUEST_ERROR from every getter, the output variables are not changed.
- * - After Cordic_Init(): a NULL pointer returns CORDIC_REQUEST_ERROR.
+ * - After Cordic_Init(): a CORDIC_NULL_PTR pointer returns CORDIC_REQUEST_ERROR.
  */
 void Ut_Cordic_Get_Settings_NullAndNotInitialized_ReturnError( void )
 {
@@ -1732,12 +1732,12 @@ void Ut_Cordic_Get_Settings_NullAndNotInitialized_ReturnError( void )
 
     UtCordic_Init_Poll( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0 );
 
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Function( NULL ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Precision( NULL ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Scale( NULL ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Format( NULL ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_State( NULL ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_IrqPriority( NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Function( CORDIC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Precision( CORDIC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Scale( CORDIC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_Format( CORDIC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_State( CORDIC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_IrqPriority( CORDIC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
 #endif /* CORDIC */
@@ -2186,7 +2186,7 @@ void Ut_Cordic_Set_Calculate_Timeout_ResetsPeripheral( void )
 
 
 /**
- * \brief   Cordic_Set_Calculate() rejects a NULL pointer and a module that is not initialized.
+ * \brief   Cordic_Set_Calculate() rejects a CORDIC_NULL_PTR pointer and a module that is not initialized.
  *
  * \par Expected results
  * - CORDIC_REQUEST_ERROR, no data word is written (CORDIC_WDATA stays 0).
@@ -2201,8 +2201,8 @@ void Ut_Cordic_Set_Calculate_InvalidParameters_ReturnError( void )
 
     UtCordic_Init_Poll( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0 );
 
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_Calculate( NULL, &results ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_Calculate( &arguments, NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_Calculate( CORDIC_NULL_PTR, &results ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_Calculate( &arguments, CORDIC_NULL_PTR ) );
     TEST_ASSERT_EQUAL_HEX32( 0u, CORDIC->WDATA );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
@@ -2218,8 +2218,8 @@ void Ut_Cordic_Set_Calculate_InvalidParameters_ReturnError( void )
  * - 0, 0.5, -0.5, 0.25 and -1.0 give 0, 0x40000000, 0xC0000000, 0x20000000 and 0x80000000; the largest float
  *   below 1.0 gives 0x7FFFFF80.
  * - 2^-32 gives 1 and -2^-32 gives -1 (half away from zero), 2^-33 gives 0.
- * - 1.0, 2.0, the float below -1.0, NaN, infinity and a NULL pointer return CORDIC_REQUEST_ERROR and leave the
- *   output unchanged.
+ * - 1.0, 2.0, the float below -1.0, NaN, infinity and a CORDIC_NULL_PTR pointer return CORDIC_REQUEST_ERROR and leave
+ *   the output unchanged.
  */
 void Ut_Cordic_Get_FromFloat_Q31_ConvertsAndChecksRange( void )
 {
@@ -2252,7 +2252,7 @@ void Ut_Cordic_Get_FromFloat_Q31_ConvertsAndChecksRange( void )
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloat( UT_CORDIC_FLOAT_BELOW_MINUS_ONE, &qValue ) );
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloat( NAN, &qValue ) );
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloat( INFINITY, &qValue ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloat( UT_CORDIC_FLOAT_HALF, NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloat( UT_CORDIC_FLOAT_HALF, CORDIC_NULL_PTR ) );
     TEST_ASSERT_EQUAL_INT32( UT_CORDIC_ARG_A, qValue );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
@@ -2266,7 +2266,7 @@ void Ut_Cordic_Get_FromFloat_Q31_ConvertsAndChecksRange( void )
  * \par Expected results
  * - 0, 0x40000000, 0x20000000 and 0x80000000 give 0, 0.5, 0.25 and -1.0.
  * - 0x7FFFFFFF gives 1.0 (a float has 24 significant bits).
- * - A NULL pointer returns CORDIC_REQUEST_ERROR.
+ * - A CORDIC_NULL_PTR pointer returns CORDIC_REQUEST_ERROR.
  */
 void Ut_Cordic_Get_ToFloat_Q31_Converts( void )
 {
@@ -2283,7 +2283,7 @@ void Ut_Cordic_Get_ToFloat_Q31_Converts( void )
     TEST_ASSERT_EQUAL_FLOAT( UT_CORDIC_FLOAT_MINUS_ONE, value );
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Get_ToFloat( CORDIC_Q31_ONE, &value ) );
     TEST_ASSERT_EQUAL_FLOAT( UT_CORDIC_FLOAT_ONE, value );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_ToFloat( UT_CORDIC_QV_HALF, NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_ToFloat( UT_CORDIC_QV_HALF, CORDIC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
 #endif /* CORDIC */
@@ -2297,7 +2297,7 @@ void Ut_Cordic_Get_ToFloat_Q31_Converts( void )
  * - 0.5, 0.25, -1.0 give 0x4000, 0x2000, -32768; 0.9999 gives 32765.
  * - 0.99998 and the largest float below 1.0 give 32767 (the rounded value would not fit and is saturated).
  * - 2^-16 gives 1 and -2^-16 gives -1 (half away from zero), 2^-17 gives 0.
- * - 1.0, NaN and a NULL pointer return CORDIC_REQUEST_ERROR.
+ * - 1.0, NaN and a CORDIC_NULL_PTR pointer return CORDIC_REQUEST_ERROR.
  */
 void Ut_Cordic_Get_FromFloat_Q15_ConvertsSaturatesAndChecksRange( void )
 {
@@ -2328,7 +2328,7 @@ void Ut_Cordic_Get_FromFloat_Q15_ConvertsSaturatesAndChecksRange( void )
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloatQ15( UT_CORDIC_FLOAT_ONE, &qValue ) );
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloatQ15( UT_CORDIC_FLOAT_BELOW_MINUS_ONE, &qValue ) );
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloatQ15( NAN, &qValue ) );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloatQ15( UT_CORDIC_FLOAT_HALF, NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_FromFloatQ15( UT_CORDIC_FLOAT_HALF, CORDIC_NULL_PTR ) );
     TEST_ASSERT_EQUAL_INT16( UT_CORDIC_QV_Q15_NINE, qValue );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
@@ -2341,7 +2341,7 @@ void Ut_Cordic_Get_FromFloat_Q15_ConvertsSaturatesAndChecksRange( void )
  *
  * \par Expected results
  * - 0x4000, 0x2000, -32768 and 32767 give 0.5, 0.25, -1.0 and 32767 / 32768.
- * - A NULL pointer returns CORDIC_REQUEST_ERROR.
+ * - A CORDIC_NULL_PTR pointer returns CORDIC_REQUEST_ERROR.
  */
 void Ut_Cordic_Get_ToFloat_Q15_Converts( void )
 {
@@ -2357,7 +2357,7 @@ void Ut_Cordic_Get_ToFloat_Q15_Converts( void )
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Get_ToFloatQ15( CORDIC_Q15_ONE, &value ) );
     TEST_ASSERT_FLOAT_WITHIN( UT_CORDIC_FLOAT_TOLERANCE_Q15, UT_CORDIC_FLOAT_ONE, value );
     TEST_ASSERT_TRUE( UT_CORDIC_FLOAT_ONE > value );
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_ToFloatQ15( UT_CORDIC_QV_Q15_HALF, NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Get_ToFloatQ15( UT_CORDIC_QV_Q15_HALF, CORDIC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "Device line without the CORDIC peripheral" );
 #endif /* CORDIC */
@@ -2426,8 +2426,8 @@ void Ut_Cordic_Q15Macros_PackAndExtract( void )
 /**
  * \brief   An invalid array request is rejected before any hardware access.
  *
- * \details Not initialized, NULL request, NULL arrays, count 0 and above the limit, a scale that is not valid
- *          for the function.
+ * \details Not initialized, CORDIC_NULL_PTR request, CORDIC_NULL_PTR arrays, count 0 and above the limit, a scale that
+ *          is not valid for the function.
  *
  * \par Expected results
  * - CORDIC_REQUEST_ERROR every time, the state stays idle, no data word is written, no mock call.
@@ -2443,14 +2443,14 @@ void Ut_Cordic_Set_CalculateArray_InvalidRequest_ReturnsError( void )
 
     UtCordic_Init_Poll( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0 );
 
-    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_CalculateArray( NULL ) );
+    TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_CalculateArray( CORDIC_NULL_PTR ) );
 
     bad = request;
-    bad.Input = NULL;
+    bad.Input = CORDIC_NULL_PTR;
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_CalculateArray( &bad ) );
 
     bad = request;
-    bad.Output = NULL;
+    bad.Output = CORDIC_NULL_PTR;
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_CalculateArray( &bad ) );
 
     bad = request;
@@ -2902,7 +2902,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_ConfiguresChannelsAndEnablesRequests( void
     const uint32_t              blockBytes = ( UT_CORDIC_COUNT_FOUR * UT_CORDIC_WORDS_TWO * UT_CORDIC_WORD_BYTES );
     cordic_State_t              state   = CORDIC_STATE_IDLE;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
     UtCordic_Expect_DmaStart();
 
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Set_CalculateArray( &request ) );
@@ -3081,7 +3081,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_BlockSizesFollowFunction( void )
 #if defined(CORDIC)
     const cordic_ArrayRequest_t request = UtCordic_Get_Request( UT_CORDIC_COUNT_FIVE );
 
-    UtCordic_Init_Dma( CORDIC_FUNC_HYPERBOLIC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_1, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_HYPERBOLIC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_1, CORDIC_NULL_PTR );
     UtCordic_Expect_DmaStart();
 
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Set_CalculateArray( &request ) );
@@ -3108,7 +3108,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_Q15BlockSizesArePacked( void )
 #if defined(CORDIC)
     const cordic_ArrayRequest_t request = UtCordic_Get_Request( UT_CORDIC_COUNT_FIVE );
 
-    UtCordic_Init_Dma( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q15, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q15, CORDIC_SCALE_0, CORDIC_NULL_PTR );
     UtCordic_Expect_DmaStart();
 
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Set_CalculateArray( &request ) );
@@ -3137,7 +3137,7 @@ void Ut_Cordic_Dma_ChannelError_StopsChannelsAndResetsPeripheral( void )
     const cordic_ArrayRequest_t request = UtCordic_Get_Request( UT_CORDIC_COUNT_THREE );
     cordic_State_t              state   = CORDIC_STATE_IDLE;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
     UtCordic_Expect_DmaStart();
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Set_CalculateArray( &request ) );
 
@@ -3180,7 +3180,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_BlockLimitAndAlignment_AreChecked( void )
                                       .Count  = UT_CORDIC_COUNT_BLOCK_OVER };
     cordic_State_t        state   = CORDIC_STATE_BUSY;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_COSINE, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
 
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_ERROR, Cordic_Set_CalculateArray( &request ) );
 
@@ -3224,7 +3224,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_InitFails_ReleasesChannels( void )
     const cordic_ArrayRequest_t request = UtCordic_Get_Request( UT_CORDIC_COUNT_THREE );
     cordic_State_t              state   = CORDIC_STATE_BUSY;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
 
     UtCordic_Expect_DmaChannel( UT_CORDIC_DMA_WRITE_CH );
     UtCordic_Expect_DmaInitFail();
@@ -3253,7 +3253,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_ActivationFails_ReleasesChannels( void )
     const cordic_ArrayRequest_t request = UtCordic_Get_Request( UT_CORDIC_COUNT_THREE );
     cordic_State_t              state   = CORDIC_STATE_BUSY;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
 
     UtCordic_Expect_DmaChannel( UT_CORDIC_DMA_WRITE_CH );
     UtCordic_Expect_DmaChannel( UT_CORDIC_DMA_READ_CH );
@@ -3283,7 +3283,7 @@ void Ut_Cordic_Set_CalculateArray_Dma_SecondRequest_ReleasesPreviousChannels( vo
     const cordic_ArrayRequest_t request = UtCordic_Get_Request( UT_CORDIC_COUNT_THREE );
     cordic_State_t              state   = CORDIC_STATE_IDLE;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
     UtCordic_Expect_DmaStart();
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Set_CalculateArray( &request ) );
     UT_CORDIC_CAPTURE_COMPLETE( UT_CORDIC_CAPTURE_READ )();
@@ -3316,7 +3316,7 @@ void Ut_Cordic_Deinit_WhileDmaBusy_ReleasesChannels( void )
     const cordic_ArrayRequest_t request  = UtCordic_Get_Request( UT_CORDIC_COUNT_THREE );
     cordic_State_t              state    = CORDIC_STATE_IDLE;
 
-    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, NULL );
+    UtCordic_Init_Dma( CORDIC_FUNC_SQUARE_ROOT, CORDIC_FORMAT_Q31, CORDIC_SCALE_0, CORDIC_NULL_PTR );
     UtCordic_Expect_DmaStart();
     TEST_ASSERT_EQUAL( CORDIC_REQUEST_OK, Cordic_Set_CalculateArray( &request ) );
 
